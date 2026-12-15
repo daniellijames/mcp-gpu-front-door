@@ -1,0 +1,145 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "ideogram_4.6_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+      "type": "ideogram4",
+      "device": "default"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "flux2-vae.safetensors"
+    }
+  },
+  "9": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "Fashion poster. Tight waist-up beauty portrait, head turned 20 degrees to her left, chin lifted slightly, camera at chest height and slightly below the chin, face lit straight on. Narrow opaque black cat-eye sunglasses sitting high on the nose bridge, small gap at the cheek, eyes not visible. Glossy tomato-red lips slightly parted with a crisp highlight, freckles across nose and cheeks, porcelain skin with visible pores. Copper-ginger hair in loose waves falling on both shoulders, one chunky oversized gold hoop earring on the visible ear catching warm light. Wide-brim black leather hat worn high so the brow and sunglasses stay fully lit, brim tilted a few degrees, soft edge shadow on the cheek only. Flat crimson backdrop brightening to orange at the lower right; a huge ghosted serif wordmark \"IDEOGRAM\" spans behind her head at eye level, cropped hard by the left and right frame edges, only a step darker than the backdrop. Top right small cream numerals stack \"19.00\" over \"17.08\". Bottom right a thin outlined horizontal bar reads \"OPEN-WEIGHT MODEL\", directly beneath it a huge blocky condensed orange \"IDEOGRAM\" flush to the right edge with a tiny cream \"4.6\" cropped at the bottom. Barcode at the bottom left, no caption under it. A few thin white orbit ellipses and small four-point sparkles scattered sparsely. Hard warm flash key from the front right, black fill, high contrast, glossy print, heavy film grain. Ink #14110F, cream #F2EFE9, tomato #D6402C, orange #F26B1D.",
+      "clip": [
+        "2",
+        0
+      ]
+    }
+  },
+  "10": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "11": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 42
+    }
+  },
+  "12": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "conditioning": [
+        "9",
+        0
+      ]
+    }
+  },
+  "13": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "11",
+        0
+      ],
+      "guider": [
+        "12",
+        0
+      ],
+      "sampler": [
+        "10",
+        0
+      ],
+      "sigmas": [
+        "15",
+        0
+      ],
+      "latent_image": [
+        "17",
+        0
+      ]
+    }
+  },
+  "14": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "13",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "15": {
+    "class_type": "Ideogram4Scheduler",
+    "inputs": {
+      "width": [
+        "16",
+        0
+      ],
+      "height": [
+        "16",
+        1
+      ],
+      "steps": 12,
+      "mu": 1.25,
+      "std": 2.25,
+      "alpha": 0.25
+    }
+  },
+  "16": {
+    "class_type": "ResolutionSelector",
+    "inputs": {
+      "aspect_ratio": "2:3 (Portrait Photo)",
+      "megapixels": 2,
+      "multiple": 32
+    }
+  },
+  "17": {
+    "class_type": "EmptyFlux2LatentImage",
+    "inputs": {
+      "width": [
+        "16",
+        0
+      ],
+      "height": [
+        "16",
+        1
+      ],
+      "batch_size": 1
+    }
+  },
+  "18": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "14",
+        0
+      ],
+      "filename_prefix": "image_ideogram_4_6_text_to_image"
+    }
+  }
+}

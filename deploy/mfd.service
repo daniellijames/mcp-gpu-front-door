@@ -1,0 +1,23 @@
+[Unit]
+Description=Model Front Door
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=mfd
+WorkingDirectory=/opt/mfd/app
+EnvironmentFile=/opt/mfd/.env
+EnvironmentFile=/opt/mfd/mfd.env
+ExecStart=/opt/mfd/app/.venv/bin/python -m comfyui_mcp_server
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/mfd/state
+PrivateTmp=yes
+ProtectHome=yes
+MemoryMax=2G
+TasksMax=256
+
+[Install]
+WantedBy=multi-user.target
