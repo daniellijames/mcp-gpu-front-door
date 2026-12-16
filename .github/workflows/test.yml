@@ -11,3 +11,4 @@ jobs:
         with:
           python-version: "3.13"
       - run: uv run --frozen pytest -q
+      - run: uv run --frozen python evals/run_eval.py --mode ci --threshold 1.0

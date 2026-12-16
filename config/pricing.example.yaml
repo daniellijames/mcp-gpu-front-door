@@ -1,0 +1,11 @@
+# Optional pricing for the rewrite token ledger.
+# Copy to config/pricing.yaml and fill in your gateway's prices:
+#   uv run --frozen python scripts/usage_report.py --since 2026-12-15 --pricing config/pricing.yaml
+# Prices are USD per 1M tokens and produce estimates, not invoices.
+# Models without an entry are counted in the report but not costed.
+models: {}
+# Example:
+#   models:
+#     qwen4:
+#       input: 0.10
+#       output: 0.40

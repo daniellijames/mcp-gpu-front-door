@@ -126,8 +126,10 @@ async def test_video_dispatch(tool, mode, tmp_path):
     client.queue.return_value.busy = False
     client.upload.side_effect = ["first.png", "last.png"]
     client.queue_prompt.return_value = "prompt-id"
+    from comfyui_mcp_server.prompting import Rewrite
+
     optimizer = AsyncMock()
-    optimizer.optimize.return_value = ("motion", False)
+    optimizer.optimize.return_value = Rewrite("motion", False)
     await Dispatcher(services, optimizer).dispatch(client, services.jobs.get_job(job["job_id"], "owner"))
     suffix = "_character" if tool == "character_video" else "" if mode == "t2v" else "_" + mode
     style = f"config/prompt_styles/ltx{suffix}.md"

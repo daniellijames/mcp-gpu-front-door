@@ -15,6 +15,7 @@ import httpx2
 from .comfyui import ComfyUIClient, ComfyUIError
 from .image_inputs import decode_image
 from .event_log import event
+from .prompting import Rewrite
 from .jobs import IN_COMFYUI, InvalidTransition
 
 TICK_SECONDS = 2
@@ -204,9 +205,9 @@ class Dispatcher:
             if row["reason"] != reason:
                 self.store.set_reason(row["id"], reason)
 
-    async def optimize(self, row, model):
+    async def optimize(self, row, model) -> Rewrite:
         if self.prompter is None:
-            return row["brief"], True
+            return Rewrite(row["brief"], True)
         style = self.registry.tools.get(row["tool"], {}).get("prompt_style", model["prompt_style"])
         return await self.prompter.optimize(row["brief"], style)
 
@@ -242,11 +243,12 @@ class Dispatcher:
                         values[slot] = await client.upload(data, name)
                 if row["tool"] == "character_video":
                     values["last_image"] = values["reference_image"]
-            prompt, fallback = await self.optimize(row, model)
-            self.store.set_final_prompt(job_id, prompt, fallback)
-            if fallback:
+            result = await self.optimize(row, model)
+            self.store.set_final_prompt(job_id, result.prompt, result.fallback)
+            self.store.record_rewrite_usage(job_id, result.model, result.usage)
+            if result.fallback:
                 event("gateway_fallback", job_id=job_id, token_id=row["token_id"])
-            values["prompt"] = prompt
+            values["prompt"] = result.prompt
             graph = workflow.build(workflow.validate(values), overrides)
             if self.services.window_active(row["box"], self.now()):
                 self.store.requeue_prompting(job_id, now=self.now())

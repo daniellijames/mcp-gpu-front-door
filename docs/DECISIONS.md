@@ -31,3 +31,11 @@ Boxes can run different ComfyUI versions and node sets. Each model declares requ
 ## 8. Keep job state in SQLite
 
 A render can outlive the MCP process. Saving submission state lets a restarted worker check the backend before deciding whether the job is lost.
+
+## 9. Grade the rewrite step with a golden suite
+
+The gateway rewrite is the only step that turns one operator's brief into another piece of text, and a bad rewrite ships silently. A golden suite of synthetic briefs with behavioral assertions, replayed through the real prompter against scripted gateway responses, runs offline in CI and blocks a merge when the pass rate drops. The suite grades with the production guards' own patterns, so the grader cannot drift from the thing it grades.
+
+## 10. Ledger rewrite tokens even on rejected responses
+
+The gateway consumes tokens whether or not its response survives validation. Recording usage for every attempt keeps the cost ledger honest and makes fallback spend visible instead of invisible.

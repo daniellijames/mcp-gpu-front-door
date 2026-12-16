@@ -295,9 +295,11 @@ async def test_dispatch_rechecks_character_reference(dispatcher, comfy, tmp_path
 async def test_poster_uses_tool_prompt_style(dispatcher, comfy):
     from unittest.mock import AsyncMock
 
+    from comfyui_mcp_server.prompting import Rewrite
+
     worker, _ = dispatcher
     worker.prompter = AsyncMock()
-    worker.prompter.optimize.return_value = ('A headline reading "Studio Open"', False)
+    worker.prompter.optimize.return_value = Rewrite('A headline reading "Studio Open"', False)
     job = enqueue(worker)
     await finish(worker, comfy, job)
     worker.prompter.optimize.assert_awaited_once_with("poster", "config/prompt_styles/poster.md")

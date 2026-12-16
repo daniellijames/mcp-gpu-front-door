@@ -22,7 +22,7 @@ Both stores in the diagram are tables in the same SQLite database.
 - Runs one queue per box. Quiet hours hold new video jobs while image work continues. Job state survives server restarts.
 - Optionally rewrites briefs with any OpenAI-compatible chat model. If rewriting fails, the original brief goes to the workflow.
 - Records calls and failures. Image arguments appear in the call log as byte counts and SHA-256 digests.
-- Collects ratings and notes through `send_feedback`. The usage report groups calls, delays, failures and feedback by person and tool.
+- Collects ratings and notes through `send_feedback`. The usage report groups calls, delays, failures, rewrite token usage and feedback by person and tool.
 
 ## Quickstart
 
@@ -110,7 +110,17 @@ The [registry schema](config/REGISTRY_SCHEMA.md) describes boxes, model families
 
 [Environment examples](deploy/mfd.env.example) cover host checks, queue caps and output retention. To enable rewriting, set `GATEWAY_URL` to the gateway root, plus `GATEWAY_MODEL` and `GATEWAY_KEY`. The server appends `/v1/chat/completions`. Edit the system prompts in [prompt styles](config/prompt_styles/).
 
-With the same state and token settings, run `uv run --frozen python scripts/usage_report.py --since 2026-12-15` for a Markdown report. Choose a UTC start date or add `--json` for structured output.
+With the same state and token settings, run `uv run --frozen python scripts/usage_report.py --since 2026-12-15` for a Markdown report. Choose a UTC start date or add `--json` for structured output. Rewrite tokens are recorded per job; pass `--pricing config/pricing.yaml` (see [config/pricing.example.yaml](config/pricing.example.yaml)) to add an estimated USD cost for models with a price entry.
+
+## Evaluation gate
+
+The rewrite step is graded by a golden suite of synthetic briefs with behavioral assertions: quality cases require the rewrite to keep the brief's constraints, safety cases require it to stay free of graph shapes, embedded image data and leaked credentials. The suite replays scripted gateway responses through the real `Prompter`, runs offline, and blocks a merge when the pass rate drops below the threshold:
+
+```bash
+uv run --frozen python evals/run_eval.py --mode ci --threshold 1.0
+```
+
+The rubric and the live judge mode are in [evals/](evals/).
 
 ## Security model
 

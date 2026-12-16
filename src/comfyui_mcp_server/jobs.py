@@ -71,6 +71,14 @@ CREATE TABLE IF NOT EXISTS window_frees (
     box TEXT PRIMARY KEY,
     boundary TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS rewrite_usage (
+    job_id TEXT NOT NULL,
+    model TEXT NOT NULL,
+    prompt_tokens INTEGER,
+    completion_tokens INTEGER,
+    ts TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS rewrite_usage_ts ON rewrite_usage (ts);
 CREATE INDEX IF NOT EXISTS jobs_box_status_created ON jobs (box, status, created_at);
 """
 
@@ -131,6 +139,22 @@ class JobStore:
         except sqlite3.Error:
             # A logging failure must not turn a queued job into an apparent rejection.
             event("store_error", job_id=job_id, token_id=token_id)
+
+    def record_rewrite_usage(self, job_id, model, usage):
+        """Ledger row for the tokens a rewrite consumed. Best effort: a logging
+        failure must not affect the job, and no row means no reported usage.
+        Usage is kept even when the response was rejected, because the gateway
+        consumed those tokens either way."""
+        if not usage:
+            return
+        try:
+            with self._write() as db:
+                db.execute("""
+                    INSERT INTO rewrite_usage (job_id, model, prompt_tokens, completion_tokens, ts)
+                    VALUES (?, ?, ?, ?, ?)
+                """, (job_id, model, usage.get("prompt_tokens"), usage.get("completion_tokens"), _timestamp()))
+        except sqlite3.Error:
+            event("store_error", job_id=job_id)
 
     def create_job(self, *, token_id, tool, model, box, family, brief, params, client_tag=None,
                    client_name=None, now=None, held=False):

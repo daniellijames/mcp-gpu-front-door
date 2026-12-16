@@ -1,4 +1,4 @@
-"""Local OpenAI-compatible fixture with echo completions."""
+"""Local OpenAI-compatible fixture with echo or scripted completions."""
 
 import argparse
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -18,17 +18,30 @@ class Handler(BaseHTTPRequestHandler):
         if self.server.fail:
             self.send_error(500)
             return
-        body = json.dumps({
+        script = getattr(self.server, "script", None)
+        if script:
+            entry = script.pop(0) if len(script) > 1 else script[0]
+            if "content_repeat" in entry:
+                content = entry.get("repeat_char", "x") * entry["content_repeat"]
+            elif entry.get("content") is not None:
+                content = entry["content"]
+            else:
+                content = request["messages"][-1]["content"]
+            message = {"role": "assistant", "content": content}
+            usage = entry.get("usage")
+        else:
+            message = {"role": "assistant", "content": request["messages"][-1]["content"]}
+            usage = None
+        completion = {
             "id": "chatcmpl-fake",
             "object": "chat.completion",
             "created": int(time.time()),
             "model": request["model"],
-            "choices": [{
-                "index": 0,
-                "message": {"role": "assistant", "content": request["messages"][-1]["content"]},
-                "finish_reason": "stop",
-            }],
-        }).encode()
+            "choices": [{"index": 0, "message": message, "finish_reason": "stop"}],
+        }
+        if usage:
+            completion["usage"] = usage
+        body = json.dumps(completion).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))

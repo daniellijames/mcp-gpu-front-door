@@ -3,6 +3,7 @@ from contextlib import closing
 from hashlib import sha256
 import json
 
+import pytest
 from mcp import Client
 
 from comfyui_mcp_server.auth import authenticated_token_id
@@ -101,6 +102,7 @@ def test_usage_report(tmp_path, monkeypatch):
             continue
         store.start_prompting(job, now=at(2))
         store.record_submit_intent(job, "poster", status == "done", now=at(3))
+        store.record_rewrite_usage(job, "fixture-model", {"prompt_tokens": 100, "completion_tokens": 40})
         store.mark_submitted(job, "prompt")
         store.mark_running(job, now=at(4))
         if status == "done":
@@ -124,5 +126,15 @@ def test_usage_report(tmp_path, monkeypatch):
     assert ada["render_s"] == {"median": 8, "p90": 9.6}
     assert data["by_tool"]["character_image"]["feedback"] == {"good": 1}
     assert len(data["failures"]) == 3 and data["night_window"][0]["job_id"] == job
+    assert (ada["rewrites"], ada["prompt_tokens"], ada["completion_tokens"]) == (2, 200, 80)
+    assert ada["rewrite_models"] == {"fixture-model": 2} and ada["unpriced"] == {"fixture-model": 2}
+    assert ada["cost_usd"] == 0.0 and data["unpriced_models"] == {"fixture-model": 2}
     output = subprocess.check_output(cmd, text=True)
-    assert all(word in output for word in ("Great colors", "## Failures", "## Night window", "interrupted"))
+    assert all(word in output for word in ("Great colors", "## Failures", "## Night window", "interrupted",
+                                           "Rewrite tokens", "Counted but not costed"))
+    pricing = tmp_path / "pricing.yaml"
+    pricing.write_text("models:\n  fixture-model:\n    input: 1.0\n    output: 2.0\n")
+    priced = json.loads(subprocess.check_output([*cmd, "--pricing", str(pricing), "--json"], text=True))
+    assert priced["by_person"]["Ada"]["cost_usd"] == pytest.approx(360 / 1_000_000)
+    assert not priced["unpriced_models"]
+    assert "$0.0004" in subprocess.check_output([*cmd, "--pricing", str(pricing)], text=True)
