@@ -140,7 +140,11 @@ Read the [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md), [
 
 ## Pilot results
 
-[to be filled with measured pilot data]
+First pilot session with an internal design team: five staff accounts held tokens across two ComfyUI boxes, with three designers running jobs.
+
+- **51 agent calls**, all accepted, 0 errors
+- **9 renders completed**, 0 failed (b-roll video 4, image edit 1, image 1, video 2, poster 1)
+- Median render **34 s** (p90 46 s); median queue wait **0.65 s**, measured from the call log and jobs database
 
 ## Credits
 
