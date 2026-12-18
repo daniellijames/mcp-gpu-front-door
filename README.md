@@ -1,4 +1,8 @@
+<p><img src="./docs/banner.svg" width="100%" alt="Model Front Door: one MCP endpoint for a team's AI agents to share ComfyUI GPU boxes."></p>
+
 # Model Front Door
+
+[![Tests](https://github.com/daniellijames/mcp-gpu-front-door/actions/workflows/test.yml/badge.svg)](https://github.com/daniellijames/mcp-gpu-front-door/actions/workflows/test.yml) ![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-121110) ![eval gate](https://img.shields.io/badge/evals-offline%20gate%20in%20CI-121110) [![MIT](https://img.shields.io/badge/license-MIT-121110)](LICENSE) [![Portfolio](https://img.shields.io/badge/portfolio-daniellijames.vercel.app-e5431d)](https://daniellijames.vercel.app/)
 
 Model Front Door gives a team's AI agents one MCP endpoint for several ComfyUI GPU boxes. An agent can ask for a poster, get a job ID immediately and collect the image later. The operator chooses the workflow and the machine that runs it.
 
